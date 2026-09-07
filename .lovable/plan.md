@@ -1,93 +1,51 @@
+# Agent integrations (MCP) for Alchem — login-protected
 
-## Goal
+Goal: let AI assistants (ChatGPT, Claude, Cursor, and Lovable chat) connect to Alchem and use its data through a small set of safe tools, after signing in.
 
-Replace the hardcoded `src/data/test-results.ts` with a database-backed system, and add an admin screen in `/alchem-admin` to create batches (with or without CoA), upload/update CoA PDFs, and disable batches.
+## What you'll be able to ask an assistant
 
-## What you'll be able to do
+- "Show me the hot leads from the last 7 days"
+- "How many leads came in this month, by classification?"
+- "What's the price of Tirzepatide 60 mg, retail and wholesale?"
+- "Is lot TZP-60-B260401 published, and does it have a certificate yet?"
+- "Add lot MTC-10-B260402 as pending report"
 
-In `/alchem-admin → Análisis (Batches)`:
-- **Create a batch** by picking a product and entering the batch/lot number. Status defaults to `Reporte Pendiente` if no CoA is uploaded yet.
-- **Upload a CoA PDF** to a batch. Once uploaded, the batch flips to `Publicado` and shows up on `/test-results` with all the analytical fields (purity, potency, sterility, etc.).
-- **Edit** any field on a batch (dates, purity, potency, lab partner, replace the PDF).
-- **Disable** a batch — it stays in the DB for audit but is hidden from `/test-results`.
-- **Re-enable** or **delete** a batch.
+## Sign-in is the part that needs a decision
 
-On `/test-results`:
-- Pending batches appear in the list with a `Reporte Pendiente` badge instead of a purity %, and the detail view shows an explanatory message instead of the PDF iframe.
-- Published batches behave exactly like today.
-- Disabled batches are not shown.
+Today the admin area is protected by one shared password (`alchem` + a password), not by real user accounts. An assistant connecting over MCP can't use a shared password — it needs a real login it can send you through.
 
-## Technical details
+So this plan adds a proper email + password login for you (and any teammate you invite), used only for the MCP connection and, optionally, later for the admin area. The shared admin password keeps working exactly as it does now; nothing about the existing admin screens changes.
 
-### 1. Database
+Steps:
+1. Turn on email login in the backend and create your account (I'll ask for the email address; you set the password on first sign-in).
+2. Add a simple sign-in page and an approval screen that appears when an assistant asks to connect ("Connect Claude to your account — Approve / Deny").
+3. Only accounts marked as staff get access to lead and batch tools. Everyone else sees only public data.
 
-New table `public.test_batches`:
+## Tools exposed
 
-| Field | Type | Notes |
-|---|---|---|
-| id | uuid PK | |
-| product_id | text | matches `src/data/products.ts` id |
-| product_name | text | denormalized, e.g. "Tirzepatide 60mg" |
-| batch_number | text | |
-| lot_number | text | usually = batch_number |
-| test_date | date | nullable while pending |
-| exp_date | text | free text like "02/2031", nullable |
-| purity | numeric | nullable |
-| potency | text | nullable |
-| contaminants | text | default "None detected" |
-| sterility | text | default "Pass" |
-| endotoxins | text | default "Pass" |
-| coa_url | text | public URL from storage bucket, nullable |
-| coa_label | text | e.g. "Purity/Potency (BTLabs)" |
-| lab_partner_url | text | nullable |
-| status | text | `pending` \| `published` \| `disabled` |
-| created_at / updated_at | timestamptz | |
+Read-only (safe):
+- `list_products` — catalog with prices per size, retail and both wholesale tiers.
+- `list_batches` — lot numbers, product, status, whether a certificate is attached.
+- `list_leads` — recent leads with score and classification (staff only).
+- `lead_stats` — counts by classification and time window (staff only).
 
-RLS:
-- `anon` + `authenticated` can `SELECT` rows where `status <> 'disabled'`.
-- All writes go through the admin edge function with service role (no direct write policies).
-- `GRANT SELECT` to anon/authenticated, `GRANT ALL` to service_role.
+Write (marked as changing data, so assistants confirm first):
+- `create_batch` — add a lot number as "report pending" (staff only).
 
-A one-time seed inserts the 14 existing entries from `src/data/test-results.ts` as `published` rows so nothing disappears from the public page.
+Prices always render with the MX$ prefix.
 
-### 2. Storage
+## Technical section
 
-New public bucket `coa-pdfs` (created via `storage_create_bucket`). Files stored at `coa-pdfs/<batch_number>.pdf`. Public-read RLS policy on `storage.objects` for that bucket so the iframe on `/test-results` keeps working. Uploads happen from the admin UI via `supabase.storage.from("coa-pdfs").upload(...)` after the admin edge function returns OK (or via a signed approach — keeping it simple with direct client upload using a temporary login-gated screen is acceptable since admin auth is already enforced before they can see the page).
+- Install `@lovable.dev/mcp-js` + `zod`; add `mcpPlugin()` from `@lovable.dev/mcp-js/stacks/supabase/vite` to `vite.config.ts`. It generates `supabase/functions/mcp/index.ts` at build time (never hand-edited).
+- `src/lib/mcp/index.ts`: `defineMcp({ name: "alchem", title: "Alchem", auth: auth.oauth.issuer({ issuer: https://<project-ref>.supabase.co/auth/v1, acceptedAudiences: "authenticated" }) })`, issuer built from `import.meta.env.VITE_SUPABASE_PROJECT_ID`.
+- One tool per file in `src/lib/mcp/tools/`; shared `src/lib/mcp/supabase.ts` factory (`supabaseForUser`, `supabaseAnon`) — no service-role key anywhere in MCP code.
+- Authorization server: run `configure_oauth_server` (enables OAuth 2.1 + dynamic client registration) and migrate to asymmetric signing keys if needed.
+- Consent route `/.lovable/oauth/consent` (`src/pages/OAuthConsent.tsx`) using `supabase.auth.oauth.getAuthorizationDetails/approve/deny`; new `/login` page must carry the `next` param through password sign-in so the connector returns correctly.
+- Staff gate: `user_roles` table + `app_role` enum + `has_role()` security-definer function (roles never stored on a profile row). Leads/batches RLS policies gain `has_role(auth.uid(), 'admin')` for select/insert so `supabaseForUser` reads work under RLS; existing edge-function admin paths are untouched.
+- Products tool reads `src/data/pricing.ts` / `src/data/products.ts` until the products table migration (still pending on the roadmap) lands, then switches to the table.
+- Deploy the `mcp` function and run the manifest extractor after every MCP change; add the app to your Lovable workspace as a connector at the end.
 
-### 3. Edge function
+## Not included
 
-Extend `supabase/functions/admin-manage-codes/index.ts` with actions:
-- `list_batches`
-- `create_batch` (product_id, product_name, batch_number, optional analytical fields)
-- `update_batch` (id + patch)
-- `set_batch_status` (id, status: pending/published/disabled)
-- `delete_batch` (id)
-
-Status auto-promotes from `pending` → `published` when `coa_url` becomes non-null on update (unless explicitly set to `disabled`).
-
-### 4. Admin UI
-
-New page `src/pages/AdminBatches.tsx` at route `/alchem-admin/batches`, linked from the top bar of `AlchemAdmin.tsx` next to "Leads / Catálogo / Cotizador". Features:
-- Table of all batches with status badge (Pendiente / Publicado / Deshabilitado), product, batch #, purity, test date, actions.
-- Filter by status.
-- "Crear lote" dialog: product picker (from `products.ts`), batch_number, lot_number, optional CoA upload + analytical fields.
-- Row actions: edit (opens dialog with all fields + file upload), toggle disable, delete.
-- File upload uses the `coa-pdfs` bucket; on success the public URL is written to `coa_url` and status becomes `published`.
-
-### 5. Public page rewrite
-
-`src/pages/TestResults.tsx` switches from importing `testResults` to fetching from `test_batches` (filtered to `status <> 'disabled'`, ordered by `test_date desc nulls last, created_at desc`). Pending rows render:
-- List: `Pendiente` badge instead of purity, "—" for date.
-- Detail: no iframe; instead a "Reporte de laboratorio pendiente" card explaining the existing internal-pass message that's already in the QA Process section.
-
-`src/data/test-results.ts` is kept only for the one-time seed migration and then can be deleted in a follow-up.
-
-### 6. Files touched
-
-- `supabase/migrations/<new>.sql` — table + grants + RLS + seed + bucket RLS policy
-- `supabase--storage_create_bucket coa-pdfs public=true`
-- `supabase/functions/admin-manage-codes/index.ts` — new actions
-- `src/pages/AdminBatches.tsx` — new
-- `src/App.tsx` — new route
-- `src/pages/AlchemAdmin.tsx` — link in header
-- `src/pages/TestResults.tsx` — fetch from DB, handle pending state
+- Nothing public: no tool is callable without signing in.
+- The pending products-to-database migration stays a separate task.
