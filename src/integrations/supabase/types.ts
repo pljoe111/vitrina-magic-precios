@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.4"
   }
   public: {
     Tables: {
@@ -23,6 +23,7 @@ export type Database = {
           is_active: boolean
           label: string | null
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -45,17 +46,18 @@ export type Database = {
         Row: {
           key: string
           updated_at: string
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
-          value: Json
+          value: NonNullable<Json>
         }
         Update: {
           key?: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -83,6 +85,7 @@ export type Database = {
           uses_glp1: boolean
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           city: string
           clinic_name?: string | null
@@ -135,15 +138,16 @@ export type Database = {
         Row: {
           client_name: string
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           id: string
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           client_name?: string
           created_at?: string
-          data: Json
+          data: NonNullable<Json>
           id?: string
           title?: string
           updated_at?: string
@@ -151,7 +155,7 @@ export type Database = {
         Update: {
           client_name?: string
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           title?: string
           updated_at?: string
@@ -179,6 +183,7 @@ export type Database = {
           test_date: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           batch_number: string
           coa_label?: string | null
