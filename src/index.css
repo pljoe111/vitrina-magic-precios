@@ -51,6 +51,10 @@
     --card-shadow-hover: 0 12px 40px -8px hsl(168 40% 40% / 0.15);
     --gold: 38 70% 50%;
     --gold-foreground: 38 70% 15%;
+    --alert: 43 96% 54%;
+    --alert-foreground: 24 45% 10%;
+    --signal: 220 86% 58%;
+    --signal-foreground: 0 0% 100%;
   }
 
   .dark {

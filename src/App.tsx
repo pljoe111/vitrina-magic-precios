@@ -14,6 +14,9 @@ import QuoteGenerator from "./pages/QuoteGenerator";
 import AdminCatalogExport from "./pages/AdminCatalogExport";
 import AdminBatches from "./pages/AdminBatches";
 import LeadQuick from "./pages/LeadQuick";
+import AvisoSignal from "./pages/AvisoSignal";
+import SignalTutorial from "./pages/SignalTutorial";
+import NoticeBanner from "./components/NoticeBanner";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -24,6 +27,7 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
+        <NoticeBanner />
         <Routes>
           <Route path="/" element={<ManualProfesional />} />
           <Route path="/catalogo" element={<Index />} />
@@ -37,6 +41,8 @@ const App = () => (
           <Route path="/alchem-admin/batches" element={<AdminBatches />} />
           <Route path="/protocol-manual" element={<LeadQuick />} />
           <Route path="/lead" element={<Navigate to="/protocol-manual" replace />} />
+          <Route path="/aviso" element={<AvisoSignal />} />
+          <Route path="/signal" element={<SignalTutorial />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

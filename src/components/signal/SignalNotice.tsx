@@ -1,0 +1,123 @@
+import { Link } from "react-router-dom";
+import { ArrowRight, Lock, Mail, Megaphone, ShieldCheck } from "lucide-react";
+import signalLogo from "@/assets/signal/signal-logo.svg.asset.json";
+import signalQr from "@/assets/signal/signal-qr-alchem.png.asset.json";
+import CopyField from "./CopyField";
+import {
+  SIGNAL_LINK,
+  SIGNAL_PHONE_DISPLAY,
+  SIGNAL_PHONE_RAW,
+  SIGNAL_USERNAME,
+  SUPPORT_EMAIL,
+  TUTORIAL_PATH,
+} from "@/lib/contact";
+
+/**
+ * The notice itself, without page chrome, so it can be shown on its own page
+ * and later inside a pop-up.
+ */
+const SignalNotice = () => {
+  return (
+    <div className="space-y-6">
+      <header className="space-y-4 text-center">
+        <span className="inline-flex items-center gap-2 rounded-full bg-alert px-4 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-alert-foreground">
+          <Megaphone className="h-4 w-4" />
+          Aviso importante
+        </span>
+        <h1 className="text-3xl font-bold leading-tight text-foreground sm:text-4xl">
+          Una disculpa: nuestro WhatsApp está temporalmente fuera de servicio
+        </h1>
+        <p className="mx-auto max-w-xl text-base leading-relaxed text-muted-foreground">
+          Lamentamos sinceramente las molestias y los mensajes que hayan quedado sin respuesta. Mientras lo
+          resolvemos, estamos trasladando la atención de nuestros clientes a <strong className="text-foreground">Signal</strong>,
+          una aplicación de mensajería pensada para proteger tu seguridad y tu privacidad.
+        </p>
+      </header>
+
+      <section className="overflow-hidden rounded-lg border border-signal/30 bg-card shadow-card">
+        <div className="flex items-center gap-3 bg-signal px-5 py-4 text-signal-foreground">
+          <img src={signalLogo.url} alt="Signal" className="h-10 w-10 rounded-lg" />
+          <div>
+            <p className="text-lg font-bold leading-tight">Escríbenos por Signal</p>
+            <p className="text-sm opacity-90">Nuestro canal oficial desde hoy</p>
+          </div>
+        </div>
+
+        <div className="grid gap-5 p-5 sm:grid-cols-[1fr_auto] sm:items-center">
+          <div className="space-y-3">
+            <CopyField label="Usuario" value={`@${SIGNAL_USERNAME}`} copyValue={SIGNAL_USERNAME} />
+            <CopyField label="Número" value={SIGNAL_PHONE_DISPLAY} copyValue={SIGNAL_PHONE_RAW} />
+            <a
+              href={SIGNAL_LINK}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-signal px-6 text-base font-bold text-signal-foreground transition-opacity hover:opacity-90"
+            >
+              Abrir chat en Signal
+              <ArrowRight className="h-5 w-5" />
+            </a>
+            <Link
+              to={TUTORIAL_PATH}
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-signal/40 px-6 text-sm font-semibold text-signal transition-colors hover:bg-signal/5"
+            >
+              ¿No tienes Signal? Ver cómo instalarlo
+            </Link>
+          </div>
+
+          <figure className="mx-auto w-44 text-center sm:w-48">
+            <img
+              src={signalQr.url}
+              alt={`Código QR para escribir a ${SIGNAL_USERNAME} en Signal`}
+              className="w-full rounded-lg"
+            />
+            <figcaption className="mt-2 text-xs text-muted-foreground">
+              Escanea el código con tu teléfono
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section className="grid gap-3 sm:grid-cols-2">
+        <div className="rounded-lg border border-border bg-card p-4">
+          <Lock className="h-5 w-5 text-primary" />
+          <p className="mt-2 text-sm font-semibold text-foreground">Conversaciones privadas</p>
+          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+            Los mensajes van cifrados de extremo a extremo: solo tú y nosotros podemos leerlos.
+          </p>
+        </div>
+        <div className="rounded-lg border border-border bg-card p-4">
+          <ShieldCheck className="h-5 w-5 text-primary" />
+          <p className="mt-2 text-sm font-semibold text-foreground">Sin anuncios ni rastreo</p>
+          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+            Signal es gratuita, de una organización sin fines de lucro, y no usa tus datos con fines comerciales.
+          </p>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
+          <Mail className="h-4 w-4 text-primary" />
+          También por correo electrónico
+        </p>
+        <CopyField label="Correo" value={SUPPORT_EMAIL} />
+        <a
+          href={`mailto:${SUPPORT_EMAIL}`}
+          className="flex h-12 w-full items-center justify-center rounded-full border border-border px-6 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
+        >
+          Enviar correo
+        </a>
+      </section>
+
+      <section className="rounded-lg border border-alert/50 bg-alert/10 p-4 text-sm leading-relaxed text-foreground">
+        Cualquier otro número oficial de Alchem se anunciará en esta página conforme quede habilitado.{" "}
+        <strong>Por seguridad, usa únicamente los medios de contacto publicados aquí.</strong>
+      </section>
+
+      <p className="text-center text-base font-medium text-foreground">
+        Gracias por tu comprensión y por tu confianza.
+      </p>
+    </div>
+  );
+};
+
+export default SignalNotice;
