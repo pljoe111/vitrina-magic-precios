@@ -59,6 +59,7 @@ export default {
           DEFAULT: "hsl(var(--alert))",
           foreground: "hsl(var(--alert-foreground))",
         },
+        whatsapp: "hsl(var(--whatsapp))",
         signal: {
           DEFAULT: "hsl(var(--signal))",
           foreground: "hsl(var(--signal-foreground))",

@@ -55,6 +55,7 @@
     --alert-foreground: 24 45% 10%;
     --signal: 220 86% 58%;
     --signal-foreground: 0 0% 100%;
+    --whatsapp: 142 70% 40%;
   }
 
   .dark {

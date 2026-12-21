@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronDown, Lock, Mail, Megaphone, MessageCircle, ShieldCheck } from "lucide-react";
+import { ArrowRight, ChevronDown, Lock, Mail, Megaphone, ShieldCheck } from "lucide-react";
 import signalLogo from "@/assets/signal/signal-logo.svg.asset.json";
 import signalQr from "@/assets/signal/signal-qr-alchem.png.asset.json";
+import WhatsAppIcon from "@/components/signal/WhatsAppIcon";
 import whatsappQr from "@/assets/signal/whatsapp-backup-qr.png.asset.json";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import CopyField from "./CopyField";
@@ -116,7 +117,7 @@ const SignalNotice = () => {
       <Collapsible className="rounded-lg border border-border bg-card">
         <CollapsibleTrigger className="group flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground">
           <span className="flex items-center gap-2">
-            <MessageCircle className="h-4 w-4" />
+            <WhatsAppIcon className="h-5 w-5 shrink-0 text-whatsapp" />
             ¿No puedes usar Signal? Ver WhatsApp de respaldo
           </span>
           <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-data-[state=open]:rotate-180" />
@@ -136,6 +137,7 @@ const SignalNotice = () => {
                   rel="noopener noreferrer"
                   className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-border px-6 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
                 >
+                  <WhatsAppIcon className="h-5 w-5 text-whatsapp" />
                   Abrir WhatsApp de respaldo
                   <ArrowRight className="h-4 w-4" />
                 </a>
