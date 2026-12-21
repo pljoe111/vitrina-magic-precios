@@ -17,6 +17,7 @@ import LeadQuick from "./pages/LeadQuick";
 import AvisoSignal from "./pages/AvisoSignal";
 import SignalTutorial from "./pages/SignalTutorial";
 import NoticeBanner from "./components/NoticeBanner";
+import SignalNoticePopup from "./components/signal/SignalNoticePopup";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -28,6 +29,7 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <NoticeBanner />
+        <SignalNoticePopup />
         <Routes>
           <Route path="/" element={<ManualProfesional />} />
           <Route path="/catalogo" element={<Index />} />

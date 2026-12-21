@@ -23,6 +23,7 @@ const NoticeBanner = () => {
     setDismissed(wasDismissedRecently());
   }, []);
 
+  // Sits above page overlays, but drops behind any open pop-up (body[data-scroll-locked]).
   // Not on the admin area, and not on the notice page itself.
   if (dismissed || pathname.startsWith("/alchem-admin") || pathname === NOTICE_PATH) return null;
 
@@ -36,7 +37,7 @@ const NoticeBanner = () => {
   };
 
   return (
-    <div role="alert" className="relative z-[60] bg-alert text-alert-foreground print:hidden">
+    <div role="alert" className="relative z-[60] bg-alert [body[data-scroll-locked]_&]:z-0 text-alert-foreground print:hidden">
       <div className="container mx-auto flex items-center gap-3 px-4 py-2.5 sm:px-6">
         <span className="relative flex h-8 w-8 shrink-0 items-center justify-center">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-alert-foreground/30" />
