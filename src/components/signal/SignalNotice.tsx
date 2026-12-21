@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Lock, Mail, Megaphone, ShieldCheck } from "lucide-react";
+import { ArrowRight, ChevronDown, Lock, Mail, Megaphone, MessageCircle, ShieldCheck } from "lucide-react";
 import signalLogo from "@/assets/signal/signal-logo.svg.asset.json";
 import signalQr from "@/assets/signal/signal-qr-alchem.png.asset.json";
+import whatsappQr from "@/assets/signal/whatsapp-backup-qr.png.asset.json";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import CopyField from "./CopyField";
 import {
   SIGNAL_LINK,
@@ -10,6 +12,9 @@ import {
   SIGNAL_USERNAME,
   SUPPORT_EMAIL,
   TUTORIAL_PATH,
+  WHATSAPP_BACKUP_DISPLAY,
+  WHATSAPP_BACKUP_LINK,
+  WHATSAPP_BACKUP_RAW,
 } from "@/lib/contact";
 
 /**
@@ -107,6 +112,46 @@ const SignalNotice = () => {
           Enviar correo
         </a>
       </section>
+
+      <Collapsible className="rounded-lg border border-border bg-card">
+        <CollapsibleTrigger className="group flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground">
+          <span className="flex items-center gap-2">
+            <MessageCircle className="h-4 w-4" />
+            ¿No puedes usar Signal? Ver WhatsApp de respaldo
+          </span>
+          <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-data-[state=open]:rotate-180" />
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <div className="space-y-4 border-t border-border p-4">
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Este es un número temporal de respaldo. Te recomendamos Signal: es donde respondemos primero y
+              donde tus conversaciones quedan mejor protegidas.
+            </p>
+            <div className="grid gap-5 sm:grid-cols-[1fr_auto] sm:items-center">
+              <div className="space-y-3">
+                <CopyField label="WhatsApp de respaldo" value={WHATSAPP_BACKUP_DISPLAY} copyValue={WHATSAPP_BACKUP_RAW} />
+                <a
+                  href={WHATSAPP_BACKUP_LINK}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-border px-6 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
+                >
+                  Abrir WhatsApp de respaldo
+                  <ArrowRight className="h-4 w-4" />
+                </a>
+              </div>
+              <figure className="mx-auto w-36 text-center">
+                <img
+                  src={whatsappQr.url}
+                  alt="Código QR del WhatsApp de respaldo de Alchem"
+                  className="w-full rounded-lg border border-border"
+                />
+                <figcaption className="mt-2 text-xs text-muted-foreground">Alchem-respaldo</figcaption>
+              </figure>
+            </div>
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
 
       <section className="rounded-lg border border-alert/50 bg-alert/10 p-4 text-sm leading-relaxed text-foreground">
         Cualquier otro número oficial de Alchem se anunciará en esta página conforme quede habilitado.{" "}
