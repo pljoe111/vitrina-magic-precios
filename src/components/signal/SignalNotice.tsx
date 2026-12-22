@@ -22,7 +22,11 @@ import {
  * The notice itself, without page chrome, so it can be shown on its own page
  * and later inside a pop-up.
  */
-const SignalNotice = () => {
+type SignalNoticeProps = {
+  showBackupWhatsApp?: boolean;
+};
+
+const SignalNotice = ({ showBackupWhatsApp = false }: SignalNoticeProps) => {
   return (
     <div className="space-y-6">
       <header className="space-y-4 text-center">
@@ -116,7 +120,8 @@ const SignalNotice = () => {
         </a>
       </section>
 
-      <Collapsible className="rounded-lg border border-border bg-card">
+      {showBackupWhatsApp && (
+        <Collapsible className="rounded-lg border border-border bg-card">
         <CollapsibleTrigger className="group flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground">
           <span className="flex items-center gap-2">
             <WhatsAppIcon className="h-5 w-5 shrink-0 text-whatsapp" />
@@ -156,6 +161,7 @@ const SignalNotice = () => {
           </div>
         </CollapsibleContent>
       </Collapsible>
+      )}
 
       <section className="rounded-lg border border-alert/50 bg-alert/10 p-4 text-sm leading-relaxed text-foreground">
         Cualquier otro número oficial de Alchem se anunciará en esta página conforme quede habilitado.{" "}
