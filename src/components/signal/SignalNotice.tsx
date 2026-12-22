@@ -31,12 +31,14 @@ const SignalNotice = () => {
           Aviso importante
         </span>
         <h1 className="text-3xl font-bold leading-tight text-foreground sm:text-4xl">
-          Una disculpa: nuestro WhatsApp está temporalmente fuera de servicio
+          Una disculpa por las interrupciones en WhatsApp del 21 de diciembre
         </h1>
         <p className="mx-auto max-w-xl text-base leading-relaxed text-muted-foreground">
-          Lamentamos sinceramente las molestias y los mensajes que hayan quedado sin respuesta. Mientras lo
-          resolvemos, estamos trasladando la atención de nuestros clientes a <strong className="text-foreground">Signal</strong>,
-          una aplicación de mensajería pensada para proteger tu seguridad y tu privacidad.
+          El 21 de diciembre tuvimos interrupciones en nuestro WhatsApp Business. Ya recuperamos nuestro número y el
+          servicio está restablecido. Lamentamos sinceramente las molestias y los mensajes que hayan quedado sin respuesta.
+          Si nos escribiste ese día y no recibiste respuesta, por favor vuelve a contactarnos.
+          Seguimos invitándote a cambiarte a <strong className="text-foreground">Signal</strong>, nuestro canal recomendado
+          para cuidar tu seguridad y tu privacidad. Escríbenos por ahí para continuar la conversación.
         </p>
       </header>
 
@@ -45,7 +47,7 @@ const SignalNotice = () => {
           <img src={signalLogo.url} alt="Signal" className="h-10 w-10 rounded-lg" />
           <div>
             <p className="text-lg font-bold leading-tight">Escríbenos por Signal</p>
-            <p className="text-sm opacity-90">Nuestro canal oficial desde hoy</p>
+            <p className="text-sm opacity-90">Nuestro canal recomendado para seguir en contacto</p>
           </div>
         </div>
 

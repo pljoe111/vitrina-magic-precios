@@ -50,7 +50,7 @@ const SignalNoticePopup = () => {
       <DialogContent className="max-h-[94dvh] w-[calc(100vw-1.5rem)] max-w-2xl overflow-y-auto rounded-lg border-2 border-alert p-5 sm:p-8">
         <DialogTitle className="sr-only">Aviso importante: escríbenos por Signal</DialogTitle>
         <DialogDescription className="sr-only">
-          Nuestro WhatsApp está temporalmente fuera de servicio. Estos son los medios de contacto oficiales.
+          Tuvimos interrupciones en WhatsApp el 21 de diciembre y el servicio ya está restablecido. Seguimos recomendando Signal.
         </DialogDescription>
         <SignalNotice />
         <button

@@ -46,8 +46,8 @@ const NoticeBanner = () => {
           </span>
         </span>
         <Link to={NOTICE_PATH} className="min-w-0 flex-1 text-sm leading-snug">
-          <strong className="font-bold">Aviso importante:</strong> nuestro WhatsApp está temporalmente fuera de
-          servicio. Escríbenos por Signal. <span className="font-bold underline underline-offset-2 sm:hidden">Ver aviso</span>
+          <strong className="font-bold">Aviso importante:</strong> tuvimos interrupciones en WhatsApp el 21 de diciembre. Ya está
+          restablecido; te recomendamos Signal. <span className="font-bold underline underline-offset-2 sm:hidden">Ver aviso</span>
         </Link>
         <Link
           to={NOTICE_PATH}
